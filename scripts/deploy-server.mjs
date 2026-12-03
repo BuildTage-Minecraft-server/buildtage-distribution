@@ -10,6 +10,7 @@ const stopTimeout = Number(process.env.CBO_STOP_TIMEOUT || 120)
 const startTimeout = Number(process.env.CBO_START_TIMEOUT || 600)
 const keepBackups = Number(process.env.CBO_KEEP_BACKUPS || 5)
 const dryRun = process.env.DRY_RUN === 'true'
+const restartMessage = 'Сервер перезапускается для обновления. Подождите 2-3 минуты и зайдите снова.'
 const serverDir = join(root, 'servers', serverId)
 const manifestName = '.deploy-manifest.json'
 const synced = ['config', 'tacz']
@@ -263,6 +264,24 @@ function apply(changes, wanted, dirs) {
     }
 }
 
+function sendCommand(command) {
+    for (const tool of ['rcon-cli', 'mc-send-to-console']) {
+        if (run(['exec', container, tool, command]).status === 0) {
+            return true
+        }
+    }
+    return false
+}
+
+async function kickPlayers() {
+    if (!sendCommand(`kick @a ${restartMessage}`)) {
+        console.log('server: could not send the restart message to players, neither rcon-cli nor mc-send-to-console worked in the container')
+        return
+    }
+    console.log('server: players were kicked with the restart message')
+    await new Promise(resolve => setTimeout(resolve, 3000))
+}
+
 function stopServer() {
     console.log(`server: stopping ${container}`)
     docker('stop', '--time', String(stopTimeout), container)
@@ -372,6 +391,7 @@ if (dryRun) {
     process.exit(0)
 }
 
+await kickPlayers()
 stopServer()
 try {
     apply(changes, wanted, dirs)

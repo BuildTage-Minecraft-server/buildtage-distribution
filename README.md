@@ -105,7 +105,7 @@ Each run works as follows:
 3. Configs and gun packs are compared with the manifest of the previous deployment instead of the live files, because mods often rewrite their own configs. A file is sent only when its content in the repository changed, and a file removed from the repository stays on the server. A file that is not in the manifest yet is skipped if the server already has the same content.
 4. If nothing changed, the run ends here. A push that only touches the README does not restart the server.
 5. Write access is checked for every file that is about to change. A missing permission fails the run before the server is touched.
-6. The container is stopped with a grace period of two minutes, so the world is saved.
+6. Players who are online are kicked with a message that the server restarts for an update, so they do not see the generic "Server closed" screen. The command goes through `rcon-cli` or `mc-send-to-console` inside the container, both ship with the `itzg/minecraft-server` image, and the step is skipped if neither works. Then the container is stopped with a grace period of two minutes, so the world is saved.
 7. The changes are copied in. Replaced and removed files are moved to `.deploy-backup/<timestamp>/` in the data directory first, the last five backups are kept.
 8. The container is started and the run waits until its health check passes. If the server crashes while starting, the run stops waiting at once, stops the container and prints the error lines from its log. For a Mixin failure it also prints the last mixins that were applied, the last one is the mod that broke the start. A start that is merely slow fails after ten minutes and leaves the container running.
 
