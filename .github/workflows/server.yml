@@ -49,3 +49,12 @@ jobs:
           CBO_MODS_DIR: ${{ vars.CBO_MODS_DIR }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: node scripts/deploy-server.mjs
+
+      - name: Prune git objects
+        if: always()
+        run: |
+          [ -d .git ] && head="$(git rev-parse --verify HEAD 2>/dev/null)" || exit 0
+          git update-ref --no-deref HEAD "$head"
+          git for-each-ref --format='delete %(refname)' refs/heads refs/remotes refs/tags | git update-ref --stdin
+          git reflog expire --expire=now --all
+          git -c pack.compression=1 -c pack.window=0 gc --prune=now
