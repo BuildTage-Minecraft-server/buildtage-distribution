@@ -44,6 +44,18 @@ jobs:
           path: cache/forge
           key: forge-${{ hashFiles('servers/*/servermeta.json') }}
 
+      - name: Compute the Chromium runtime cache key
+        id: cef
+        env:
+          CEF_PLATFORMS: ${{ vars.CEF_PLATFORMS }}
+          CEF_COMMIT: ${{ vars.CEF_COMMIT }}
+        run: echo "settings=$(printf '%s|%s' "$CEF_PLATFORMS" "$CEF_COMMIT" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: cache/cef
+          key: cef-${{ hashFiles('servers/*/forgemods/*/mcef*.jar', 'servers/*/files/mods/mcef*.jar') }}-${{ steps.cef.outputs.settings }}
+
       - name: Normalize file names
         env:
           ROOT: ${{ github.workspace }}
@@ -53,6 +65,13 @@ jobs:
         env:
           ROOT: ${{ github.workspace }}
         run: node scripts/stage-service-mods.mjs
+
+      - name: Mirror the Chromium runtime
+        env:
+          ROOT: ${{ github.workspace }}
+          CEF_PLATFORMS: ${{ vars.CEF_PLATFORMS }}
+          CEF_COMMIT: ${{ vars.CEF_COMMIT }}
+        run: node scripts/mirror-cef.mjs
 
       - name: Prepare server folders
         run: |

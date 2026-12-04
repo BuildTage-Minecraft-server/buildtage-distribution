@@ -1,14 +1,25 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve, sep } from 'node:path'
 
 const root = resolve(process.env.ROOT ?? process.cwd())
 const baseUrl = process.env.BASE_URL
 const outDir = join(root, 'site')
 const sizeLimit = 1024 ** 3
+const limited = (process.env.DEPLOY_TARGET || 'pages') === 'pages'
+const mirrorDir = join(root, 'cache', 'cef', 'java-cef-builds')
 
 function fail(message) {
     console.error(`error: ${message}`)
     process.exit(1)
+}
+
+function directorySize(dir) {
+    let size = 0
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, entry.name)
+        size += entry.isDirectory() ? directorySize(path) : statSync(path).size
+    }
+    return size
 }
 
 if (!baseUrl) {
@@ -98,12 +109,24 @@ if (missing.length > 0) {
     fail(`files referenced by distribution.json were not found:\n${missing.map(item => `  ${item}`).join('\n')}`)
 }
 
+let mirrored = 0
+if (existsSync(mirrorDir)) {
+    const target = join(outDir, 'java-cef-builds')
+    cpSync(mirrorDir, target, { recursive: true })
+    mirrored = directorySize(target)
+    total += mirrored
+}
+
 cpSync(distroPath, join(outDir, 'distribution.json'))
 writeFileSync(join(outDir, 'index.html'), '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>BuildTage</title><p>BuildTage distribution server.</p>\n')
 
 const megabytes = (total / 1024 / 1024).toFixed(1)
 console.log(`site: ${urls.size} files, ${megabytes} MiB`)
+if (mirrored > 0) {
+    console.log(`site: ${(mirrored / 1024 / 1024).toFixed(1)} MiB of that is the Chromium runtime mirror`)
+}
 
-if (total > sizeLimit) {
-    fail(`the site is ${megabytes} MiB, GitHub Pages accepts at most 1 GiB`)
+if (limited && total > sizeLimit) {
+    const hint = mirrored > 0 ? `, the Chromium runtime mirror takes ${(mirrored / 1024 / 1024).toFixed(1)} MiB of it, limit it with the CEF_PLATFORMS variable` : ''
+    fail(`the site is ${megabytes} MiB, GitHub Pages accepts at most 1 GiB${hint}`)
 }
