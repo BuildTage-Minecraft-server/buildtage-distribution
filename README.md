@@ -83,7 +83,7 @@ simple-custom-early-loading.json       positions of the images, progress bars an
 simple-custom-early-loading/           background, logo, corner ornaments and the animated loading label
 ```
 
-The colours follow the menus of the Lobby Shooter mod, a dark gradient with a gold accent. To change the look, replace the images with ones of your own and adjust the positions in the JSON file. Animated images must be APNG files in which every frame is a complete image. Forge keeps drawing the Mojang logo and the progress bars on top of the custom elements, they can be moved but not removed.
+The colours are a dark gradient with a gold accent, the same as in the in-game menus. To change the look, replace the images with ones of your own and adjust the positions in the JSON file. Animated images must be APNG files in which every frame is a complete image. Forge keeps drawing the Mojang logo and the progress bars on top of the custom elements, they can be moved but not removed.
 
 The launcher sets the window size of the early screen in `config/fml.toml` to the size of the game window before each start and turns on `darkMojangStudiosBackground` in `options.txt`, so the screen does not flash red before the custom one takes over.
 
