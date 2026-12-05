@@ -1,0 +1,91 @@
+{
+  "model": "tacz:gun/saiga_geo",
+  "texture": "lobbyshooter:gun/uv/saiga_camo_forest",
+  "hud": "tacz:gun/hud/saiga",
+  "slot": "tacz:gun/slot/saiga",
+  "animation": "tacz:ak47",
+  "use_default_animation": "rifle",
+  "third_person_animation": "default",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "tacz:flash/common_muzzle_flash",
+    "scale": 0.75
+  },
+  "iron_zoom": 1.2,
+  "shell": {
+    "initial_velocity": [
+      5,
+      2,
+      1
+    ],
+    "random_velocity": [
+      1,
+      1,
+      0.25
+    ],
+    "acceleration": [
+      0.0,
+      -10,
+      0.0
+    ],
+    "angular_velocity": [
+      360,
+      -1200,
+      90
+    ],
+    "living_time": 1.0
+  },
+  "sounds": {
+    "shoot": "tacz:saiga/saiga_shoot",
+    "shoot_3p": "tacz:saiga/saiga_shoot_3p",
+    "reload_empty": "tacz:ak47/ak47_reload_empty",
+    "reload_tactical": "tacz:ak47/ak47_reload_tactical",
+    "inspect": "tacz:ak47/ak47_inspect",
+    "inspect_empty": "tacz:ak47/ak47_inspect_empty",
+    "draw": "tacz:ak47/ak47_draw",
+    "put_away": "tacz:ak47/ak47_put_away",
+    "silence": "tacz:saiga/saiga_silence",
+    "silence_3p": "tacz:saiga/saiga_silence_3p",
+    "dry_fire": "tacz:dry_fire",
+    "fire_select": "tacz:fire_select",
+    "head_hit": "tacz:head_hit",
+    "flesh_hit": "tacz:flesh_hit",
+    "kill": "tacz:kill"
+  },
+  "offhand_show": {
+    "pos": [
+      0,
+      18,
+      1.5
+    ],
+    "rotate": [
+      0,
+      180,
+      -30
+    ],
+    "scale": [
+      0.6,
+      0.6,
+      0.6
+    ]
+  },
+  "hotbar_show": {}
+}

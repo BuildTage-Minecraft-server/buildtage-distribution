@@ -1,0 +1,72 @@
+{
+  "model": "tacz:gun/m79_geo",
+  "texture": "lobbyshooter:gun/uv/m79_lava",
+  "hud": "tacz:gun/hud/m79",
+  "slot": "tacz:gun/slot/m79",
+  "animation": "tacz:m79",
+  "use_default_animation": "rifle",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "sounds": {
+    "reload_empty": "tacz:m79/m79_reload_empty",
+    "inspect": "tacz:m79/m79_inspect",
+    "inspect_empty": "tacz:m79/m79_inspect_empty",
+    "draw": "tacz:hk_mp5a5/hk_mp5a5_draw",
+    "dry_fire": "tacz:dryfire/launcher_dry_fire",
+    "shoot": "tacz:m79/m79_fire",
+    "shoot_3p": "tacz:m79/m79_fire"
+  },
+  "offhand_show": {
+    "pos": [
+      1,
+      20,
+      4
+    ],
+    "rotate": [
+      0,
+      0,
+      45
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        1,
+        16,
+        -2
+      ],
+      "rotate": [
+        0,
+        0,
+        20
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

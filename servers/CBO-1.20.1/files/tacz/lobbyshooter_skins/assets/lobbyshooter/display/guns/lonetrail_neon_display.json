@@ -1,0 +1,89 @@
+{
+  "model": "tacz:gun/lonetrail_geo",
+  "texture": "lobbyshooter:gun/uv/lonetrail_neon",
+  "hud": "tacz:gun/hud/lonetrail",
+  "slot": "tacz:gun/slot/lonetrail",
+  "animation": "tacz:lonetrail",
+  "use_default_animation": "pistol",
+  "third_person_animation": "default",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "tacz:flash/common_muzzle_flash",
+    "scale": 1
+  },
+  "ammo": {
+    "particle": {
+      "name": "mycelium",
+      "delta": [
+        0,
+        0,
+        0
+      ],
+      "speed": 0.0,
+      "life_time": 25,
+      "count": 75
+    }
+  },
+  "iron_zoom": 1.5,
+  "zoom_model_fov": 55,
+  "sounds": {
+    "draw": "tacz:lonetrail/breach_draw",
+    "put_away": "tacz:lonetrail/breach_put_away",
+    "shoot": "tacz:lonetrail/breach_shoot",
+    "shoot_3p": "tacz:lonetrail/breach_shoot_3p"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -5,
+        13,
+        -2
+      ],
+      "rotate": [
+        -90,
+        -35,
+        90
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}
