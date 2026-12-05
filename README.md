@@ -9,11 +9,10 @@ This repository is the single source of truth for what the launcher installs and
 1. A push to `main` starts the `Publish distribution` workflow.
 2. `scripts/normalize-names.mjs` renames files whose names cannot be used in URLs, for example `mod%20name.jar` becomes `mod name.jar`. The renaming happens in the build only, the repository is not changed.
 3. `scripts/stage-service-mods.mjs` moves the mods that Forge can only find in the `mods` folder to `files/mods/`, see [Mods that load early](#mods-that-load-early). Like the renaming, this happens in the build only.
-4. `scripts/mirror-cef.mjs` mirrors the Chromium runtime that MCEF downloads when the game starts and generates the MCEF client config, see [Chromium runtime](#chromium-runtime).
-5. The workflow installs Java 17 and Node.js 22 and runs the Forge installer without a window (`scripts/prepare-forge.mjs`), because Nebula expects it to be run by hand. Then it fetches Nebula and runs `generate distro` against this repository.
-6. `scripts/collect-site.mjs` copies exactly the files referenced by `distribution.json` into `site/`, fails if one of them is missing or if the same mod is present twice, and checks the 1 GiB limit of GitHub Pages when that is the hosting target. The Chromium runtime mirror is copied to `site/java-cef-builds/` and counts toward that limit.
-7. The `site/` folder is published to the configured hosting target, GitHub Pages by default.
-8. If server deployment is enabled, the `Deploy server` workflow starts after a successful publish and updates the Minecraft server, see [Server deployment](#server-deployment).
+4. The workflow installs Java 17 and Node.js 22 and runs the Forge installer without a window (`scripts/prepare-forge.mjs`), because Nebula expects it to be run by hand. Then it fetches Nebula and runs `generate distro` against this repository.
+5. `scripts/collect-site.mjs` copies exactly the files referenced by `distribution.json` into `site/`, fails if one of them is missing or if the same mod is present twice, and checks the 1 GiB limit of GitHub Pages.
+6. The `site/` folder is published to the configured hosting target, GitHub Pages by default.
+7. If server deployment is enabled, the `Deploy server` workflow starts after a successful publish and updates the Minecraft server, see [Server deployment](#server-deployment).
 
 ## Repository layout
 
@@ -32,7 +31,6 @@ servers/<id>/server/tacz/              gun packs for the server only
 servers/<id>/server/exclude.txt        files that must not be sent to the server
 scripts/normalize-names.mjs            fixes file names that would break URLs
 scripts/stage-service-mods.mjs         moves mods that Forge finds only in the mods folder
-scripts/mirror-cef.mjs                 mirrors the Chromium runtime that MCEF downloads
 scripts/prepare-forge.mjs              installs Forge into the cache that Nebula reads
 scripts/collect-site.mjs               builds the folder that gets published
 scripts/deploy-server.mjs              syncs mods, configs and gun packs into the server container
@@ -74,26 +72,20 @@ A jar in `forgemods/optionalon/` or `forgemods/optionaloff/` that needs this is 
 DRY_RUN=true node scripts/stage-service-mods.mjs
 ```
 
-## Chromium runtime
+## Loading screen
 
-MCEF, the browser library in the mod set, downloads the Chromium runtime (java-cef) from `mcef-download.cinemamod.com` the first time the game starts, and the game shows a progress screen until it finishes. Depending on the connection to that host this can take a long time or fail, so the build mirrors the runtime next to the mods and points MCEF at the mirror.
+The screen that Forge shows while the game starts is replaced with a themed one, built with the [Simple Custom Early Loading](https://www.curseforge.com/minecraft/mc-mods/simple-custom-early-loading) mod. It needs Forge 47.4.12 or newer, which is why `servermeta.json` pins that version, and the jar of the mod in `forgemods/required/`. Forge finds an early window provider only in the `mods` folder, so the jar has to be staged like the other jars that load early, see [Mods that load early](#mods-that-load-early). The server never receives it, `server/exclude.txt` keeps it and its config out.
 
-During the build, `scripts/mirror-cef.mjs` does the following:
+The look is defined by the files in `servers/<id>/files/config/`:
 
-1. It reads the `java-cef-commit` attribute from the manifest of the MCEF jar, which identifies the runtime that this MCEF version asks for.
-2. For every platform it downloads the archive and the checksum from the upstream host, verifies the archive against the published SHA-256 and stores both under `java-cef-builds/<commit>/`, the layout that MCEF requests. A platform that upstream does not publish is skipped with a warning. The checksum file is rewritten to the bare hash, so its content depends on the archive only and players do not download the runtime again because upstream changed the formatting.
-3. It writes `config/mcef/mcef.properties` into `servers/<id>/files/`, with `download-mirror` set to `BASE_URL`. Like the other build steps, this changes the workspace only. The file is listed in `.gitignore`, and the Minecraft server does not receive it because `Deploy server` does not run this script.
+```
+simple-custom-early-loading.json       positions of the images, progress bars and the other elements
+simple-custom-early-loading/           background, logo, corner ornaments and the animated loading label
+```
 
-`scripts/collect-site.mjs` publishes the archives together with everything else. They are cached between runs, so a normal publish does not download them again, and an MCEF update is picked up automatically because the commit is read from the jar. The mirror address follows `BASE_URL`, so moving the files to another host needs no config change.
+The colours follow the menus of the Lobby Shooter mod, a dark gradient with a gold accent. To change the look, replace the images with ones of your own and adjust the positions in the JSON file. Animated images must be APNG files in which every frame is a complete image. Forge keeps drawing the Mojang logo and the progress bars on top of the custom elements, they can be moved but not removed.
 
-The game still downloads the runtime itself, once per player, but from the distribution host. A player whose platform is missing from the mirror cannot download it, which is why all six platforms are mirrored by default. Two optional repository variables change that:
-
-| Variable | Default | Meaning |
-| --- | --- | --- |
-| `CEF_PLATFORMS` | `windows_amd64,windows_arm64,linux_amd64,linux_arm64,macos_amd64,macos_arm64` | Comma-separated platforms to mirror |
-| `CEF_COMMIT` | read from the MCEF jar | Commit to mirror, for an MCEF build whose manifest has no `java-cef-commit` |
-
-The archives are large. The 1 GiB limit applies to GitHub Pages only. With that target the build fails when the site exceeds it and names the cause, and the way out is to limit `CEF_PLATFORMS` to the platforms that the players use, for example `windows_amd64`, or to switch to R2, which has no such limit, see [Hosting targets](#hosting-targets).
+The launcher sets the window size of the early screen in `config/fml.toml` to the size of the game window before each start and turns on `darkMojangStudiosBackground` in `options.txt`, so the screen does not flash red before the custom one takes over.
 
 ## Server deployment
 
