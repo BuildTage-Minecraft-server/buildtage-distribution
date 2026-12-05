@@ -147,6 +147,12 @@ jobs:
             alert warning "R2 bucket will hold $(gb "$total") GB, more than 80 percent of the $R2_MAX_GB GB limit."
           fi
 
+      - name: Install rclone
+        if: env.DEPLOY_TARGET == 'r2'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rclone
+
       - name: Publish to R2
         if: env.DEPLOY_TARGET == 'r2'
         env:
@@ -156,19 +162,14 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
         run: |
           set -euo pipefail
-          export AWS_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID"
-          export AWS_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
-          export AWS_DEFAULT_REGION=auto
-          export AWS_REQUEST_CHECKSUM_CALCULATION=when_required
-          export AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
-          endpoint="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
-          aws configure set default.s3.multipart_threshold 512MB
-          for attempt in 1 2 3; do
-            aws s3 sync site "s3://${R2_BUCKET}" --endpoint-url "$endpoint" --delete --exclude "distribution.json" --exclude "launcher/*" --cache-control "public, max-age=3600" && break
-            [ "$attempt" -lt 3 ] || exit 1
-            sleep $((attempt * 10))
-          done
-          aws s3 cp site/distribution.json "s3://${R2_BUCKET}/distribution.json" --endpoint-url "$endpoint" --cache-control "no-cache" --content-type "application/json"
+          export RCLONE_CONFIG_R2_TYPE=s3
+          export RCLONE_CONFIG_R2_PROVIDER=Cloudflare
+          export RCLONE_CONFIG_R2_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID"
+          export RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
+          export RCLONE_CONFIG_R2_ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          export RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true
+          rclone sync site "r2:${R2_BUCKET}" --checksum --exclude "/distribution.json" --exclude "/launcher/**" --header-upload "Cache-Control: public, max-age=3600" --retries 3 --stats-one-line -v
+          rclone copyto site/distribution.json "r2:${R2_BUCKET}/distribution.json" --ignore-times --header-upload "Cache-Control: no-cache" --header-upload "Content-Type: application/json"
 
       - uses: actions/configure-pages@v5
         if: env.DEPLOY_TARGET == 'pages'
