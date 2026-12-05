@@ -15,3 +15,4 @@ mods/ShoulderSurfing-*.jar
 mods/smoothboot*.jar
 mods/spiffyhud_*.jar
 mods/tp_shooting-*.jar
+mods/cwb-*.jar
