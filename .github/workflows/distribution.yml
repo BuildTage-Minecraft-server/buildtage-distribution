@@ -150,13 +150,13 @@ jobs:
       - name: Install rclone
         if: env.DEPLOY_TARGET == 'r2'
         env:
-          RCLONE_VERSION: v1.76.0
+          SYNC_TOOL_VERSION: v1.76.0
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          package="rclone-${RCLONE_VERSION}-linux-amd64.deb"
-          curl -fsSLO "https://downloads.rclone.org/${RCLONE_VERSION}/${package}"
-          curl -fsSL "https://downloads.rclone.org/${RCLONE_VERSION}/SHA256SUMS" | grep " ${package}$" | sha256sum -c -
+          package="rclone-${SYNC_TOOL_VERSION}-linux-amd64.deb"
+          curl -fsSLO "https://downloads.rclone.org/${SYNC_TOOL_VERSION}/${package}"
+          curl -fsSL "https://downloads.rclone.org/${SYNC_TOOL_VERSION}/SHA256SUMS" | grep " ${package}$" | sha256sum -c -
           sudo dpkg -i "$package"
           rclone version
 
