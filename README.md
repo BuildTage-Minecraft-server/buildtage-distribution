@@ -180,6 +180,12 @@ The same build can be published to two places. The `DEPLOY_TARGET` repository va
 4. Point the launcher at the new address (`CDN_URL` in `app/assets/js/apiconstants.js` of the launcher repository) and release a new launcher build.
 5. Run the workflow. `distribution.json` is uploaded last, so players never see a list that refers to files that are not there yet.
 
+### Size limit and alerts
+
+Before anything is uploaded to R2, the workflow adds up the size of the site and of the `launcher/` folder that is kept next to it, and compares the total with the limit. The limit is the repository variable `R2_MAX_GB`, 10 by default, which is the free storage tier of R2. Above it the run fails and nothing is published. Above 80 percent of it the run succeeds with a warning. The sizes of the largest folders are written to the summary of the run.
+
+Failed runs are reported by GitHub as usual. To get the same message in a chat as well, add the repository secret `ALERT_WEBHOOK_URL` with a Discord compatible webhook address. It is optional.
+
 ## Notes
 
 - GitHub Pages accepts a site of up to 1 GiB, so this setup fits mod sets of that size. Larger sets need another host. The URLs inside `distribution.json` are built from `BASE_URL` in the workflow, so moving the files only means changing that value and the DNS record.

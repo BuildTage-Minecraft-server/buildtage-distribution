@@ -99,6 +99,54 @@ jobs:
           ROOT: ${{ github.workspace }}
         run: node scripts/collect-site.mjs
 
+      - name: Check the R2 size limit
+        if: env.DEPLOY_TARGET == 'r2'
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_MAX_GB: ${{ vars.R2_MAX_GB || '10' }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+        run: |
+          set -euo pipefail
+          export AWS_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID"
+          export AWS_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY"
+          export AWS_DEFAULT_REGION=auto
+          endpoint="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          launcher=$(aws s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix launcher/ --query 'sum(Contents[].Size)' --output text --endpoint-url "$endpoint")
+          [ "$launcher" = "None" ] && launcher=0
+          site=$(du -sb site | cut -f1)
+          total=$((site + launcher))
+          limit=$((R2_MAX_GB * 1073741824))
+          gb() { awk -v b="$1" 'BEGIN { printf "%.2f", b / 1073741824 }'; }
+          {
+            echo "### R2 size"
+            echo "| Part | Size |"
+            echo "| --- | --- |"
+            echo "| Site to publish | $(gb "$site") GB |"
+            echo "| Launcher releases | $(gb "$launcher") GB |"
+            echo "| Total | $(gb "$total") GB of $R2_MAX_GB GB |"
+            echo
+            echo "Largest folders in the site:"
+            echo '```'
+            du -b --max-depth=2 site | sort -rn | head -n 8 | awk '{ printf "%8.2f GB  %s\n", $1 / 1073741824, $2 }'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          alert() {
+            echo "::$1::$2"
+            if [ -n "${ALERT_WEBHOOK_URL:-}" ]; then
+              jq -n --arg content "$2" '{content: $content}' | curl -fsS -H 'Content-Type: application/json' -d @- "$ALERT_WEBHOOK_URL" || true
+            fi
+          }
+          if [ "$total" -gt "$limit" ]; then
+            alert error "R2 bucket would hold $(gb "$total") GB, over the $R2_MAX_GB GB limit. Nothing was published. Remove files or raise the R2_MAX_GB variable."
+            exit 1
+          fi
+          if [ "$total" -gt $((limit * 8 / 10)) ]; then
+            alert warning "R2 bucket will hold $(gb "$total") GB, more than 80 percent of the $R2_MAX_GB GB limit."
+          fi
+
       - name: Publish to R2
         if: env.DEPLOY_TARGET == 'r2'
         env:
